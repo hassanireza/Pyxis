@@ -52,6 +52,9 @@ export function MarkdownCell({ cell, number, onMore }: { cell: MarkdownCellModel
             basicSetup={{ lineNumbers: false, foldGutter: false, highlightActiveLine: false }}
             onCreateEditor={(view) => {
               viewRef.current = view;
+              // Entering edit mode puts the caret at the end of the text, ready to keep writing.
+              view.dispatch({ selection: { anchor: view.state.doc.length } });
+              view.focus();
             }}
             onChange={(value) => updateSource(cell.id, value)}
             onKeyDown={(e) => {
@@ -60,7 +63,6 @@ export function MarkdownCell({ cell, number, onMore }: { cell: MarkdownCellModel
                 setMarkdownEditing(cell.id, false);
               }
             }}
-            autoFocus
           />
         </div>
       </article>
