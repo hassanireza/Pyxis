@@ -15,11 +15,13 @@ function update() {
   const height = vv?.height ?? window.innerHeight;
   const top = vv?.offsetTop ?? 0;
   const root = document.documentElement;
-  root.style.setProperty("--vv-h", `${Math.round(height)}px`);
-  root.style.setProperty("--vv-top", `${Math.round(top)}px`);
-
   const coarse = window.matchMedia("(pointer: coarse)").matches;
   const open = coarse && window.innerHeight - height > KEYBOARD_THRESHOLD;
+  // Only follow the visual viewport while the keyboard is up. In an iOS home screen app the visual
+  // viewport is shorter than the screen even with no keyboard, which left a dead strip under the
+  // bottom bar. With the keyboard closed the shell simply fills the whole screen.
+  root.style.setProperty("--vv-h", open ? `${Math.round(height)}px` : "100%");
+  root.style.setProperty("--vv-top", open ? `${Math.round(top)}px` : "0px");
   root.dataset.keyboard = open ? "open" : "closed";
   // iOS scrolls the page to reveal the caret. The shell is pinned to the visual viewport, so undo that.
   if (open && (window.scrollY !== 0 || window.scrollX !== 0)) window.scrollTo(0, 0);
