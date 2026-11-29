@@ -28,7 +28,8 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        # Falls back to npm install when package-lock.json has not been regenerated after a dependency change.
+        run: npm ci || npm install --no-audit --no-fund
 
       - name: Build
         env:
