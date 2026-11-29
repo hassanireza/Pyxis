@@ -193,7 +193,15 @@ Pyxis follows the same **Abyssal Liturgy** identity as the rest of [hassanireza.
 </tr>
 </table>
 
-Typography follows the brand's three-role system: **Cormorant Garamond** (italic) for display moments — the wordmark, document headings — **Jost** for interface text and prose, and **JetBrains Mono** for code, timestamps, and the small uppercase labels used throughout the chrome. Every icon in the app, and every icon on this page, is a hand-drawn inline SVG — no icon font, no external icon package.
+Typography follows the brand's three-role system: **Cormorant Garamond** (italic) for display moments — the wordmark, document headings — **Jost** for interface text and prose, and **JetBrains Mono** for code, timestamps, and the small uppercase labels used throughout the chrome. Tokens live in `src/styles/tokens.css` and are shared with Kalyxis: the same palette, the same 2px corners and 1px hairlines, one gold accent. There are two themes, Dusk (default) and Vellum, switchable from the menu. App icons come from [lucide-react](https://lucide.dev) at a 1.5 stroke; only the Pyxis mark is custom. Fonts are bundled with `@fontsource`, so nothing is fetched from a font CDN.
+
+### Mobile first
+
+- One fixed shell that follows the visual viewport, so the on screen keyboard never covers the controls.
+- Bottom navigation for the two tools, a slim top bar, and every secondary action in a bottom sheet instead of rows of tiny buttons.
+- 44px touch targets, 16px inputs (no zoom on focus), and a key bar above the keyboard with Tab, brackets, quotes and Run.
+- On iOS home screen apps the top bar is pushed below the iOS 26 edge blur (`--edge-clear` in `tokens.css`).
+- Installable: web app manifest and home screen icons. Tablets and desktops get a two column cell layout above 1100px.
 
 <br />
 
@@ -201,6 +209,7 @@ Typography follows the brand's three-role system: **Cormorant Garamond** (italic
 
 - React 18 and TypeScript
 - Vite 7 for building and bundling
+- lucide-react for icons and @fontsource for bundled fonts
 - Zustand for state management
 - CodeMirror 6 for the code and Markdown source editors
 - react-markdown with remark-gfm for notebook markdown cell rendering
@@ -213,13 +222,16 @@ Typography follows the brand's three-role system: **Cormorant Garamond** (italic
 
 ```
 src/
-  components/             Toolbar, cells, output renderer, icons, toasts, mode switch
+  components/             Top bar, cells, output renderer, key bar, toasts, bottom navigation
+  components/ui/          Shared controls: IconButton, MenuItem, Segmented, Sheet
   components/previewer/   MD Previewer toolbar, formatting toolbar, Write/Markdown/Preview surfaces
-  lib/                    Pyodide worker, runtime bridge, import/export utilities (notebook + previewer)
+  lib/                    Pyodide worker, runtime bridge, import/export, theme, viewport, editor theme
+  styles/                 tokens.css (design tokens), base.css, app.css
   store/                  Zustand stores: notebook state/execution/notifications, previewer document
   types.ts                Shared TypeScript types for the notebook model
 public/
   logo.svg                Favicon / brand mark
+  manifest.webmanifest    Install metadata, with the home screen icons
   404.html                GitHub Pages SPA fallback
 .github/
   assets/                 README banner, architecture diagram, feature icons

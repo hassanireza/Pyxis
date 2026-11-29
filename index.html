@@ -1,21 +1,46 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Pyxis, a Python only in browser notebook environment with a built-in Markdown previewer and WYSIWYG editor." />
-    <meta name="theme-color" content="#08090b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
     <title>Pyxis</title>
+    <meta name="description" content="Pyxis is a mobile first Python notebook and Markdown workspace that runs entirely in your browser. No server, no account." />
+    <meta name="theme-color" content="#08090c" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="application-name" content="Pyxis" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Pyxis" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Apply the saved theme before first paint so there is no flash of the wrong colors, and mark
+      // iOS home screen apps so the CSS can keep the header clear of the iOS 26 top edge blur.
+      try {
+        var stored = localStorage.getItem("pyxis.theme.v1");
+        var pref = stored === "light" || stored === "dark" || stored === "system" ? stored : "dark";
+        var dark = pref === "dark" || (pref === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", dark ? "#08090c" : "#f4f2ec");
+      } catch (e) {}
+      try {
+        var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+        if (ios && standalone) document.documentElement.classList.add("ios-standalone");
+      } catch (e) {}
+    </script>
+    <style>
+      html, body { margin: 0; height: 100%; background: #08090c; }
+      html[data-theme="light"], html[data-theme="light"] body { background: #f4f2ec; }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>Pyxis needs JavaScript to run.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
