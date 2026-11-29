@@ -230,7 +230,7 @@ src/
   store/                  Zustand stores: notebook state/execution/notifications, previewer document
   types.ts                Shared TypeScript types for the notebook model
 public/
-  logo.svg                Favicon / brand mark
+  logo.svg, favicon.*      Favicon / brand mark
   manifest.webmanifest    Install metadata, with the home screen icons
   404.html                GitHub Pages SPA fallback
 .github/
