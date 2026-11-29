@@ -10,13 +10,16 @@ export function PreviewerView() {
   const editor = usePreviewerEditor();
 
   return (
-    <div className="previewer-view">
+    <>
+      {/* The formatting row stays pinned above the scrolling document, within thumb reach of the keyboard. */}
       {view === "write" && <EditorToolbar editor={editor} />}
-      <div className="previewer-body">
-        {view === "write" && <WriteSurface editor={editor} />}
-        {view === "markdown" && <MarkdownSourceView />}
-        {view === "preview" && <PreviewSurface />}
-      </div>
-    </div>
+      <main className="app-main">
+        <div className="previewer-body">
+          {view === "write" && <WriteSurface editor={editor} />}
+          {view === "markdown" && <MarkdownSourceView />}
+          {view === "preview" && <PreviewSurface />}
+        </div>
+      </main>
+    </>
   );
 }

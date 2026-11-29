@@ -1,13 +1,17 @@
 import { useEffect, useRef } from "react";
-import CodeMirror from "@uiw/react-codemirror";
+import { Ellipsis, Loader, Play, Zap } from "lucide-react";
+import CodeMirror, { type EditorView } from "@uiw/react-codemirror";
 import { python } from "@codemirror/lang-python";
-import { oneDark } from "@codemirror/theme-one-dark";
 import { CodeCellModel } from "../types";
 import { useNotebookStore } from "../store/notebookStore";
+import { clearActiveEditor, setActiveEditor } from "../lib/activeEditor";
+import { pyxisEditorTheme } from "../lib/editorTheme";
 import { OutputRenderer } from "./OutputRenderer";
-import { PlayIcon, ZapIcon } from "./icons";
+import { IconButton } from "./ui/Controls";
 
-export function CodeCell({ cell }: { cell: CodeCellModel; index: number }) {
+const EXTENSIONS = [python(), ...pyxisEditorTheme];
+
+export function CodeCell({ cell, number, onMore }: { cell: CodeCellModel; number: string; onMore: () => void }) {
   const updateSource = useNotebookStore((s) => s.updateSource);
   const runCell = useNotebookStore((s) => s.runCell);
   const setActiveCell = useNotebookStore((s) => s.setActiveCell);
@@ -15,13 +19,17 @@ export function CodeCell({ cell }: { cell: CodeCellModel; index: number }) {
   const toggleLiveMode = useNotebookStore((s) => s.toggleLiveMode);
 
   const debounceRef = useRef<number | null>(null);
+  const viewRef = useRef<EditorView | null>(null);
+  // Always runs the latest cell id, even though the key bar captured the callback once.
+  const runRef = useRef<() => void>(() => undefined);
+  runRef.current = () => void runCell(cell.id);
 
   // Live mode: re-run the cell automatically a moment after typing stops.
   useEffect(() => {
     if (!cell.liveMode) return;
     if (debounceRef.current) window.clearTimeout(debounceRef.current);
     debounceRef.current = window.setTimeout(() => {
-      runCell(cell.id);
+      void runCell(cell.id);
     }, 700);
     return () => {
       if (debounceRef.current) window.clearTimeout(debounceRef.current);
@@ -29,68 +37,73 @@ export function CodeCell({ cell }: { cell: CodeCellModel; index: number }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cell.source, cell.liveMode]);
 
-  const prompt = cell.isRunning ? "*" : cell.executionCount !== null ? String(cell.executionCount) : "";
+  const prompt = cell.isRunning ? "*" : cell.executionCount !== null ? String(cell.executionCount) : " ";
   const hasOutput = cell.outputs.length > 0 || cell.isRunning;
+  const active = activeCellId === cell.id;
 
   return (
-    <div className={`code-cell ${activeCellId === cell.id ? "active" : ""}`} onFocus={() => setActiveCell(cell.id)}>
-      <div className="code-cell-pane editor-pane">
-        <div className="pane-header">
-          <span className="pane-label">
-            <span className="prompt-chip">In [{prompt}]</span>
-            Code
-          </span>
-          <div className="pane-actions">
-            <button
-              className={`live-toggle ${cell.liveMode ? "on" : ""}`}
-              title="Live mode: automatically re-run this cell as you type"
-              onClick={() => toggleLiveMode(cell.id)}
-            >
-              <ZapIcon width={13} height={13} />
-              Live
-            </button>
-            <button className="run-btn" title="Run (Ctrl/Cmd+Enter)" onClick={() => runCell(cell.id)}>
-              <PlayIcon width={12} height={12} />
-              Run
-            </button>
-          </div>
-        </div>
+    <article
+      className={`cell code-cell${active ? " is-active" : ""}`}
+      onFocus={() => {
+        setActiveCell(cell.id);
+        if (viewRef.current) setActiveEditor({ view: viewRef.current, kind: "python", run: () => runRef.current() });
+      }}
+      onBlur={() => {
+        if (viewRef.current) clearActiveEditor(viewRef.current);
+      }}
+    >
+      <header className="cell-head">
+        <span className="cell-num">{number}</span>
+        <span className="prompt-chip">In [{prompt}]</span>
+        <span className="cell-spacer" />
+        <IconButton
+          label={cell.liveMode ? "Live mode on: re-runs as you type" : "Live mode: re-run as you type"}
+          icon={Zap}
+          size={18}
+          active={!!cell.liveMode}
+          onClick={() => toggleLiveMode(cell.id)}
+        />
+        <button type="button" className="btn btn-run" onClick={() => void runCell(cell.id)} aria-label="Run cell" title="Run (Ctrl or Cmd + Enter)">
+          {cell.isRunning ? <Loader size={15} strokeWidth={1.6} className="spin" aria-hidden="true" /> : <Play size={14} strokeWidth={1.6} fill="currentColor" aria-hidden="true" />}
+          <span className="label">Run</span>
+        </button>
+        <IconButton label="Cell actions" icon={Ellipsis} onClick={onMore} />
+      </header>
+
+      <div className="cell-pane cell-editor">
         <CodeMirror
           value={cell.source}
           height="auto"
-          minHeight="90px"
-          theme={oneDark}
-          extensions={[python()]}
-          basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, autocompletion: true }}
+          minHeight="88px"
+          theme="none"
+          extensions={EXTENSIONS}
+          basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: false, autocompletion: true }}
+          onCreateEditor={(view) => {
+            viewRef.current = view;
+          }}
           onChange={(value) => updateSource(cell.id, value)}
           onKeyDown={(e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+            if ((e.metaKey || e.ctrlKey || e.shiftKey) && e.key === "Enter") {
               e.preventDefault();
-              runCell(cell.id);
+              void runCell(cell.id);
             }
           }}
         />
       </div>
 
-      <div className={`code-cell-pane output-pane ${hasOutput ? "" : "empty"}`}>
-        <div className="pane-header">
-          <span className="pane-label">
-            <span className={`status-chip ${cell.isRunning ? "running" : "done"}`} />
-            Live Output
-          </span>
-          {cell.durationMs !== undefined && !cell.isRunning && (
-            <span className="duration-chip">{(cell.durationMs / 1000).toFixed(2)}s</span>
-          )}
-        </div>
-        {hasOutput ? (
+      {hasOutput ? (
+        <div className="cell-pane cell-output-pane" aria-live="polite">
+          <div className="pane-head">
+            <span className={`status-dot ${cell.isRunning ? "running" : "done"}`} aria-hidden="true" />
+            <span className="eyebrow">Output</span>
+            {cell.durationMs !== undefined && !cell.isRunning ? <span className="duration">{(cell.durationMs / 1000).toFixed(2)}s</span> : null}
+          </div>
           <div className="output-scroll">
-            {cell.isRunning && cell.outputs.length === 0 && <div className="running-indicator">Running...</div>}
+            {cell.isRunning && cell.outputs.length === 0 ? <div className="running-indicator">Running…</div> : null}
             <OutputRenderer outputs={cell.outputs} />
           </div>
-        ) : (
-          <div className="output-placeholder">Output will appear here once you run this cell.</div>
-        )}
-      </div>
-    </div>
+        </div>
+      ) : null}
+    </article>
   );
 }

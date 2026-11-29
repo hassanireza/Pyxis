@@ -1,21 +1,37 @@
-import CodeMirror from "@uiw/react-codemirror";
+import { useRef } from "react";
+import CodeMirror, { type EditorView } from "@uiw/react-codemirror";
 import { markdown as markdownLang } from "@codemirror/lang-markdown";
-import { oneDark } from "@codemirror/theme-one-dark";
 import { usePreviewerStore } from "../../store/previewerStore";
+import { clearActiveEditor, setActiveEditor } from "../../lib/activeEditor";
+import { pyxisEditorTheme } from "../../lib/editorTheme";
+
+const EXTENSIONS = [markdownLang(), ...pyxisEditorTheme];
 
 export function MarkdownSourceView() {
   const doc = usePreviewerStore((s) => s.doc);
   const setMarkdown = usePreviewerStore((s) => s.setMarkdown);
+  const viewRef = useRef<EditorView | null>(null);
 
   return (
-    <div className="markdown-source-wrap">
+    <div
+      className="markdown-source-wrap"
+      onFocus={() => {
+        if (viewRef.current) setActiveEditor({ view: viewRef.current, kind: "markdown" });
+      }}
+      onBlur={() => {
+        if (viewRef.current) clearActiveEditor(viewRef.current);
+      }}
+    >
       <CodeMirror
         value={doc.markdown}
         height="auto"
-        minHeight="60vh"
-        theme={oneDark}
-        extensions={[markdownLang()]}
-        basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }}
+        minHeight="50dvh"
+        theme="none"
+        extensions={EXTENSIONS}
+        basicSetup={{ lineNumbers: false, foldGutter: false, highlightActiveLine: false }}
+        onCreateEditor={(view) => {
+          viewRef.current = view;
+        }}
         onChange={(value) => setMarkdown(value)}
       />
     </div>

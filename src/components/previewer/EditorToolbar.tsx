@@ -1,96 +1,97 @@
+import {
+  Bold,
+  Braces,
+  Code,
+  Heading1,
+  Heading2,
+  Heading3,
+  Image as ImageLucide,
+  Italic,
+  Link as LinkLucide,
+  List,
+  ListOrdered,
+  ListTodo,
+  Minus,
+  Pilcrow,
+  Quote,
+  Redo2,
+  RemoveFormatting,
+  Strikethrough,
+  Table,
+  Undo2,
+  Upload,
+  type LucideIcon
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
-import {
-  BoldIcon,
-  BulletListIcon,
-  ClearFormatIcon,
-  CodeBlockIcon,
-  Heading1Icon,
-  Heading2Icon,
-  Heading3Icon,
-  HrIcon,
-  ImageIcon,
-  InlineCodeIcon,
-  ItalicIcon,
-  LinkIcon,
-  OrderedListIcon,
-  ParagraphIcon,
-  QuoteIcon,
-  RedoIcon,
-  StrikeIcon,
-  TableIcon,
-  TaskListIcon,
-  UndoIcon,
-  UploadIcon
-} from "../icons";
+import { Sheet } from "../ui/Sheet";
 
 interface FormatButtonConfig {
   key: string;
   label: string;
-  icon: (p: { width?: number; height?: number }) => JSX.Element;
+  icon: LucideIcon;
   isActive?: (editor: Editor) => boolean;
   isDisabled?: (editor: Editor) => boolean;
   run: (editor: Editor) => void;
 }
 
-// Data-driven so a new formatting option is a single entry here.
-const TEXT_GROUP: FormatButtonConfig[] = [
-  { key: "bold", label: "Bold", icon: BoldIcon, isActive: (e) => e.isActive("bold"), run: (e) => e.chain().focus().toggleBold().run() },
-  { key: "italic", label: "Italic", icon: ItalicIcon, isActive: (e) => e.isActive("italic"), run: (e) => e.chain().focus().toggleItalic().run() },
-  { key: "strike", label: "Strikethrough", icon: StrikeIcon, isActive: (e) => e.isActive("strike"), run: (e) => e.chain().focus().toggleStrike().run() },
-  { key: "code", label: "Inline code", icon: InlineCodeIcon, isActive: (e) => e.isActive("code"), run: (e) => e.chain().focus().toggleCode().run() }
+// Data driven so a new formatting option is a single entry here.
+const HISTORY_GROUP: FormatButtonConfig[] = [
+  { key: "undo", label: "Undo", icon: Undo2, isDisabled: (e) => !e.can().undo(), run: (e) => e.chain().focus().undo().run() },
+  { key: "redo", label: "Redo", icon: Redo2, isDisabled: (e) => !e.can().redo(), run: (e) => e.chain().focus().redo().run() }
 ];
 
 const BLOCK_GROUP: FormatButtonConfig[] = [
-  { key: "p", label: "Paragraph", icon: ParagraphIcon, isActive: (e) => e.isActive("paragraph"), run: (e) => e.chain().focus().setParagraph().run() },
-  { key: "h1", label: "Heading 1", icon: Heading1Icon, isActive: (e) => e.isActive("heading", { level: 1 }), run: (e) => e.chain().focus().toggleHeading({ level: 1 }).run() },
-  { key: "h2", label: "Heading 2", icon: Heading2Icon, isActive: (e) => e.isActive("heading", { level: 2 }), run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run() },
-  { key: "h3", label: "Heading 3", icon: Heading3Icon, isActive: (e) => e.isActive("heading", { level: 3 }), run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run() },
-  { key: "quote", label: "Blockquote", icon: QuoteIcon, isActive: (e) => e.isActive("blockquote"), run: (e) => e.chain().focus().toggleBlockquote().run() },
-  { key: "codeblock", label: "Code block", icon: CodeBlockIcon, isActive: (e) => e.isActive("codeBlock"), run: (e) => e.chain().focus().toggleCodeBlock().run() }
+  { key: "p", label: "Paragraph", icon: Pilcrow, isActive: (e) => e.isActive("paragraph"), run: (e) => e.chain().focus().setParagraph().run() },
+  { key: "h1", label: "Heading 1", icon: Heading1, isActive: (e) => e.isActive("heading", { level: 1 }), run: (e) => e.chain().focus().toggleHeading({ level: 1 }).run() },
+  { key: "h2", label: "Heading 2", icon: Heading2, isActive: (e) => e.isActive("heading", { level: 2 }), run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run() },
+  { key: "h3", label: "Heading 3", icon: Heading3, isActive: (e) => e.isActive("heading", { level: 3 }), run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run() }
+];
+
+const TEXT_GROUP: FormatButtonConfig[] = [
+  { key: "bold", label: "Bold", icon: Bold, isActive: (e) => e.isActive("bold"), run: (e) => e.chain().focus().toggleBold().run() },
+  { key: "italic", label: "Italic", icon: Italic, isActive: (e) => e.isActive("italic"), run: (e) => e.chain().focus().toggleItalic().run() },
+  { key: "strike", label: "Strikethrough", icon: Strikethrough, isActive: (e) => e.isActive("strike"), run: (e) => e.chain().focus().toggleStrike().run() },
+  { key: "code", label: "Inline code", icon: Code, isActive: (e) => e.isActive("code"), run: (e) => e.chain().focus().toggleCode().run() }
 ];
 
 const LIST_GROUP: FormatButtonConfig[] = [
-  { key: "bullet", label: "Bullet list", icon: BulletListIcon, isActive: (e) => e.isActive("bulletList"), run: (e) => e.chain().focus().toggleBulletList().run() },
-  { key: "ordered", label: "Numbered list", icon: OrderedListIcon, isActive: (e) => e.isActive("orderedList"), run: (e) => e.chain().focus().toggleOrderedList().run() },
-  { key: "task", label: "Task list", icon: TaskListIcon, isActive: (e) => e.isActive("taskList"), run: (e) => e.chain().focus().toggleTaskList().run() }
+  { key: "bullet", label: "Bullet list", icon: List, isActive: (e) => e.isActive("bulletList"), run: (e) => e.chain().focus().toggleBulletList().run() },
+  { key: "ordered", label: "Numbered list", icon: ListOrdered, isActive: (e) => e.isActive("orderedList"), run: (e) => e.chain().focus().toggleOrderedList().run() },
+  { key: "task", label: "Task list", icon: ListTodo, isActive: (e) => e.isActive("taskList"), run: (e) => e.chain().focus().toggleTaskList().run() }
 ];
 
-const INSERT_GROUP: FormatButtonConfig[] = [
-  {
-    key: "table",
-    label: "Insert table",
-    icon: TableIcon,
-    run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
-  },
-  { key: "hr", label: "Horizontal rule", icon: HrIcon, run: (e) => e.chain().focus().setHorizontalRule().run() }
+const BLOCK_EXTRAS: FormatButtonConfig[] = [
+  { key: "quote", label: "Quote", icon: Quote, isActive: (e) => e.isActive("blockquote"), run: (e) => e.chain().focus().toggleBlockquote().run() },
+  { key: "codeblock", label: "Code block", icon: Braces, isActive: (e) => e.isActive("codeBlock"), run: (e) => e.chain().focus().toggleCodeBlock().run() },
+  { key: "table", label: "Insert table", icon: Table, run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
+  { key: "hr", label: "Horizontal rule", icon: Minus, run: (e) => e.chain().focus().setHorizontalRule().run() },
+  { key: "clear", label: "Clear formatting", icon: RemoveFormatting, run: (e) => e.chain().focus().clearNodes().unsetAllMarks().run() }
 ];
 
-const HISTORY_GROUP: FormatButtonConfig[] = [
-  { key: "undo", label: "Undo", icon: UndoIcon, isDisabled: (e) => !e.can().undo(), run: (e) => e.chain().focus().undo().run() },
-  { key: "redo", label: "Redo", icon: RedoIcon, isDisabled: (e) => !e.can().redo(), run: (e) => e.chain().focus().redo().run() },
-  { key: "clear", label: "Clear formatting", icon: ClearFormatIcon, run: (e) => e.chain().focus().clearNodes().unsetAllMarks().run() }
-];
-
-function Group({ editor, buttons, tick }: { editor: Editor; buttons: FormatButtonConfig[]; tick: number }) {
-  void tick; // re-render trigger only
+function Group({ editor, buttons }: { editor: Editor; buttons: FormatButtonConfig[] }) {
   return (
     <div className="format-group">
-      {buttons.map(({ key, label, icon: Icon, isActive, isDisabled, run }) => (
-        <button
-          key={key}
-          type="button"
-          className={`format-btn${isActive?.(editor) ? " active" : ""}`}
-          title={label}
-          aria-label={label}
-          aria-pressed={isActive?.(editor)}
-          disabled={isDisabled?.(editor)}
-          onMouseDown={(ev) => ev.preventDefault()}
-          onClick={() => run(editor)}
-        >
-          <Icon />
-        </button>
-      ))}
+      {buttons.map(({ key, label, icon: Icon, isActive, isDisabled, run }) => {
+        const active = isActive?.(editor);
+        return (
+          <button
+            key={key}
+            type="button"
+            className={`format-btn${active ? " is-active" : ""}`}
+            title={label}
+            aria-label={label}
+            aria-pressed={isActive ? !!active : undefined}
+            disabled={isDisabled?.(editor)}
+            // Keep the selection and the keyboard: the editor must not lose focus when a button is tapped.
+            onPointerDown={(ev) => ev.preventDefault()}
+            onMouseDown={(ev) => ev.preventDefault()}
+            onClick={() => run(editor)}
+          >
+            <Icon size={19} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -102,10 +103,9 @@ export function EditorToolbar({ editor }: { editor: Editor | null }) {
   const [popover, setPopover] = useState<PopoverKind>(null);
   const [value, setValue] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
 
-  // Tiptap's own state doesn't trigger React re-renders on its own; re-render
-  // the toolbar whenever selection/content changes so active states stay live.
+  // Tiptap's state does not trigger React renders on its own, so re-render the toolbar whenever the
+  // selection or content changes. That keeps the active states live.
   useEffect(() => {
     if (!editor) return;
     const rerender = () => force((n) => n + 1);
@@ -117,127 +117,107 @@ export function EditorToolbar({ editor }: { editor: Editor | null }) {
     };
   }, [editor]);
 
-  useEffect(() => {
-    if (!popover) return;
-    function onDocClick(ev: MouseEvent) {
-      if (popoverRef.current && !popoverRef.current.contains(ev.target as Node)) {
-        setPopover(null);
-      }
-    }
-    document.addEventListener("mousedown", onDocClick);
-    return () => document.removeEventListener("mousedown", onDocClick);
-  }, [popover]);
-
   if (!editor) return null;
 
-  function openLinkPopover() {
-    const prev = editor!.getAttributes("link").href as string | undefined;
-    setValue(prev || "");
+  const openLink = () => {
+    setValue((editor.getAttributes("link").href as string | undefined) || "");
     setPopover("link");
-  }
+  };
+  const openImage = () => {
+    setValue("");
+    setPopover("image");
+  };
+  const close = () => {
+    setPopover(null);
+    setValue("");
+  };
 
-  function applyLink() {
+  const apply = () => {
     const url = value.trim();
-    if (!url) {
-      editor!.chain().focus().unsetLink().run();
-    } else {
-      editor!.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
+    if (popover === "link") {
+      if (!url) editor.chain().focus().unsetLink().run();
+      else editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
+    } else if (url) {
+      editor.chain().focus().setImage({ src: url }).run();
     }
-    setPopover(null);
-    setValue("");
-  }
+    close();
+  };
 
-  function applyImageUrl() {
-    const url = value.trim();
-    if (url) editor!.chain().focus().setImage({ src: url }).run();
-    setPopover(null);
-    setValue("");
-  }
-
-  function onFilePicked(ev: React.ChangeEvent<HTMLInputElement>) {
+  const onFilePicked = (ev: React.ChangeEvent<HTMLInputElement>) => {
     const file = ev.target.files?.[0];
     ev.target.value = "";
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      editor!.chain().focus().setImage({ src: String(reader.result) }).run();
-      setPopover(null);
+      editor.chain().focus().setImage({ src: String(reader.result) }).run();
+      close();
     };
     reader.readAsDataURL(file);
-  }
+  };
+
+  const keep = (ev: { preventDefault: () => void }) => ev.preventDefault();
 
   return (
-    <div className="format-toolbar" role="toolbar" aria-label="Formatting">
-      <Group editor={editor} buttons={HISTORY_GROUP} tick={0} />
-      <div className="format-sep" />
-      <Group editor={editor} buttons={BLOCK_GROUP} tick={0} />
-      <div className="format-sep" />
-      <Group editor={editor} buttons={TEXT_GROUP} tick={0} />
-      <div className="format-sep" />
-      <Group editor={editor} buttons={LIST_GROUP} tick={0} />
-      <div className="format-sep" />
-      <div className="format-group" style={{ position: "relative" }}>
-        <button
-          type="button"
-          className={`format-btn${editor.isActive("link") ? " active" : ""}`}
-          title="Link"
-          aria-label="Link"
-          onMouseDown={(ev) => ev.preventDefault()}
-          onClick={openLinkPopover}
-        >
-          <LinkIcon />
-        </button>
-        <button
-          type="button"
-          className="format-btn"
-          title="Image"
-          aria-label="Image"
-          onMouseDown={(ev) => ev.preventDefault()}
-          onClick={() => {
-            setValue("");
-            setPopover("image");
+    <>
+      <div className="format-toolbar" role="toolbar" aria-label="Formatting">
+        <Group editor={editor} buttons={HISTORY_GROUP} />
+        <div className="format-sep" />
+        <Group editor={editor} buttons={TEXT_GROUP} />
+        <div className="format-sep" />
+        <Group editor={editor} buttons={BLOCK_GROUP} />
+        <div className="format-sep" />
+        <Group editor={editor} buttons={LIST_GROUP} />
+        <div className="format-sep" />
+        <div className="format-group">
+          <button type="button" className={`format-btn${editor.isActive("link") ? " is-active" : ""}`} title="Link" aria-label="Link" onPointerDown={keep} onMouseDown={keep} onClick={openLink}>
+            <LinkLucide size={19} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+          <button type="button" className="format-btn" title="Image" aria-label="Image" onPointerDown={keep} onMouseDown={keep} onClick={openImage}>
+            <ImageLucide size={19} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="format-sep" />
+        <Group editor={editor} buttons={BLOCK_EXTRAS} />
+      </div>
+
+      <Sheet open={popover !== null} title={popover === "link" ? "Link" : "Image"} onClose={close}>
+        <form
+          className="url-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            apply();
           }}
         >
-          <ImageIcon />
-        </button>
-        {popover && (
-          <div className="inline-popover" ref={popoverRef} style={{ top: 40, left: 0 }}>
-            <input
-              autoFocus
-              type="url"
-              placeholder={popover === "link" ? "https://example.com" : "https://example.com/image.png"}
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  if (popover === "link") applyLink();
-                  else applyImageUrl();
-                }
-                if (e.key === "Escape") setPopover(null);
-              }}
-            />
-            <button type="button" onClick={popover === "link" ? applyLink : applyImageUrl} title="Confirm">
-              Set
-            </button>
-            {popover === "image" && (
+          <input
+            autoFocus
+            className="field"
+            type="url"
+            inputMode="url"
+            autoCapitalize="off"
+            autoCorrect="off"
+            enterKeyHint="done"
+            aria-label={popover === "link" ? "Link address" : "Image address"}
+            placeholder={popover === "link" ? "https://example.com" : "https://example.com/image.png"}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
+          <div className="url-actions">
+            {popover === "image" ? (
               <>
-                <button type="button" title="Upload from device" onClick={() => fileInputRef.current?.click()}>
-                  <UploadIcon />
+                <button type="button" className="btn" onClick={() => fileInputRef.current?.click()}>
+                  <Upload size={16} strokeWidth={1.5} aria-hidden="true" />
+                  From device
                 </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  style={{ display: "none" }}
-                  onChange={onFilePicked}
-                />
+                <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={onFilePicked} />
               </>
-            )}
+            ) : null}
+            <span className="cell-spacer" />
+            <button type="submit" className="btn btn-primary">
+              {popover === "link" && !value.trim() ? "Remove link" : "Set"}
+            </button>
           </div>
-        )}
-      </div>
-      <div className="format-sep" />
-      <Group editor={editor} buttons={INSERT_GROUP} tick={0} />
-    </div>
+        </form>
+      </Sheet>
+    </>
   );
 }

@@ -15,7 +15,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          codemirror: ["@uiw/react-codemirror", "@codemirror/lang-python", "@codemirror/lang-markdown", "@codemirror/theme-one-dark"],
+          codemirror: ["@uiw/react-codemirror", "@codemirror/lang-python", "@codemirror/lang-markdown", "@codemirror/language", "@codemirror/view", "@lezer/highlight"],
           markdown: ["react-markdown", "remark-gfm"],
           tiptap: [
             "@tiptap/react",

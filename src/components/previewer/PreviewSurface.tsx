@@ -18,7 +18,7 @@ export function PreviewSurface() {
   return (
     <div className="preview-surface">
       {isEmpty ? (
-        <div className="markdown-body empty">Nothing to preview yet — start writing in the Write tab.</div>
+        <div className="markdown-body empty">Nothing to preview yet. Start writing in the Write tab.</div>
       ) : (
         <div className="markdown-body is-readonly" dangerouslySetInnerHTML={{ __html: html }} />
       )}

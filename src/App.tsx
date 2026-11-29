@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { Toolbar } from "./components/Toolbar";
 import { NotebookView } from "./components/NotebookView";
 import { NotificationHost } from "./components/NotificationHost";
+import { KeyBar } from "./components/KeyBar";
 import { PreviewerToolbar } from "./components/previewer/PreviewerToolbar";
 import { PreviewerView } from "./components/previewer/PreviewerView";
-import { AppMode } from "./components/ModeSwitch";
+import { AppMode, BottomNav } from "./components/ModeSwitch";
 import { useNotebookStore } from "./store/notebookStore";
 
 const MODE_STORAGE_KEY = "pyxis.appMode.v1";
@@ -41,19 +42,15 @@ export default function App() {
         <>
           <Toolbar mode={mode} onModeChange={setMode} />
           <NotebookView />
-          <footer className="app-footer">
-            Pyxis runs entirely in your browser using Pyodide (CPython compiled to WebAssembly). No server, no data leaves your machine.
-          </footer>
         </>
       ) : (
         <>
           <PreviewerToolbar mode={mode} onModeChange={setMode} />
           <PreviewerView />
-          <footer className="app-footer">
-            The MD Previewer runs entirely in your browser. Nothing you write ever leaves your machine.
-          </footer>
         </>
       )}
+      <KeyBar />
+      <BottomNav mode={mode} onChange={setMode} />
       <NotificationHost />
     </div>
   );

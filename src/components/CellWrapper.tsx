@@ -1,17 +1,11 @@
+import { ArrowDown, ArrowUp, Code, Copy, Eraser, Trash2, Type } from "lucide-react";
+import { useState } from "react";
 import { Cell as CellModel } from "../types";
 import { useNotebookStore } from "../store/notebookStore";
 import { CodeCell } from "./CodeCell";
 import { MarkdownCell } from "./MarkdownCell";
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  BroomIcon,
-  CodeIcon,
-  CopyIcon,
-  MarkdownIcon,
-  PlusIcon,
-  TrashIcon
-} from "./icons";
+import { MenuItem } from "./ui/Controls";
+import { Sheet } from "./ui/Sheet";
 
 export function CellWrapper({ cell, index, total }: { cell: CellModel; index: number; total: number }) {
   const deleteCell = useNotebookStore((s) => s.deleteCell);
@@ -19,55 +13,32 @@ export function CellWrapper({ cell, index, total }: { cell: CellModel; index: nu
   const moveCell = useNotebookStore((s) => s.moveCell);
   const addCell = useNotebookStore((s) => s.addCell);
   const clearOutputs = useNotebookStore((s) => s.clearOutputs);
-  const runCell = useNotebookStore((s) => s.runCell);
+  const [actionsOpen, setActionsOpen] = useState(false);
+
+  const number = String(index + 1).padStart(2, "0");
+  const close = () => setActionsOpen(false);
+  const act = (fn: () => void) => () => {
+    close();
+    fn();
+  };
 
   return (
-    <div
-      className="cell-wrapper"
-      onKeyDownCapture={(e) => {
-        if (cell.type === "code" && e.shiftKey && e.key === "Enter") {
-          e.preventDefault();
-          runCell(cell.id);
-        }
-      }}
-    >
-      <div className="cell-index">{String(index + 1).padStart(2, "0")}</div>
-      <div className="cell-body-column">
-        <div className="cell-toolbar">
-          <span className={`cell-type-tag ${cell.type}`}>
-            {cell.type === "code" ? <CodeIcon width={12} height={12} /> : <MarkdownIcon width={12} height={12} />}
-            {cell.type === "code" ? "Python" : "Markdown"}
-          </span>
-          <div className="cell-actions">
-            {cell.type === "code" && (
-              <button title="Clear output" onClick={() => clearOutputs(cell.id)}>
-                <BroomIcon width={13} height={13} />
-              </button>
-            )}
-            <button title="Move up" disabled={index === 0} onClick={() => moveCell(cell.id, "up")}>
-              <ArrowUpIcon width={13} height={13} />
-            </button>
-            <button title="Move down" disabled={index === total - 1} onClick={() => moveCell(cell.id, "down")}>
-              <ArrowDownIcon width={13} height={13} />
-            </button>
-            <button title="Duplicate" onClick={() => duplicateCell(cell.id)}>
-              <CopyIcon width={13} height={13} />
-            </button>
-            <button title="Add code cell below" onClick={() => addCell("code", cell.id)}>
-              <PlusIcon width={13} height={13} />
-              <CodeIcon width={13} height={13} />
-            </button>
-            <button title="Add markdown cell below" onClick={() => addCell("markdown", cell.id)}>
-              <PlusIcon width={13} height={13} />
-              <MarkdownIcon width={13} height={13} />
-            </button>
-            <button title="Delete cell" className="danger" onClick={() => deleteCell(cell.id)}>
-              <TrashIcon width={13} height={13} />
-            </button>
-          </div>
-        </div>
-        {cell.type === "code" ? <CodeCell cell={cell} index={index} /> : <MarkdownCell cell={cell} />}
-      </div>
-    </div>
+    <>
+      {cell.type === "code" ? (
+        <CodeCell cell={cell} number={number} onMore={() => setActionsOpen(true)} />
+      ) : (
+        <MarkdownCell cell={cell} number={number} onMore={() => setActionsOpen(true)} />
+      )}
+
+      <Sheet open={actionsOpen} title={`Cell ${number} · ${cell.type === "code" ? "Python" : "Text"}`} onClose={close}>
+        <MenuItem icon={ArrowUp} label="Move up" disabled={index === 0} onClick={act(() => moveCell(cell.id, "up"))} />
+        <MenuItem icon={ArrowDown} label="Move down" disabled={index === total - 1} onClick={act(() => moveCell(cell.id, "down"))} />
+        <MenuItem icon={Copy} label="Duplicate" onClick={act(() => duplicateCell(cell.id))} />
+        {cell.type === "code" ? <MenuItem icon={Eraser} label="Clear output" onClick={act(() => clearOutputs(cell.id))} /> : null}
+        <MenuItem icon={Code} label="Add code cell below" onClick={act(() => void addCell("code", cell.id))} />
+        <MenuItem icon={Type} label="Add text cell below" onClick={act(() => void addCell("markdown", cell.id))} />
+        <MenuItem icon={Trash2} label="Delete cell" danger onClick={act(() => deleteCell(cell.id))} />
+      </Sheet>
+    </>
   );
 }
