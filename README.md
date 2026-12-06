@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/assets/banner.svg" alt="Pyxis — a Python notebook and a Markdown workspace that run entirely in your browser" width="100%" />
+<img src=".github/assets/banner.png" alt="Pyxis — a Python notebook and a Markdown workspace that run entirely in your browser" width="100%" />
 
 <br /><br />
 
